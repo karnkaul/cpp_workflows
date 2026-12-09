@@ -23,6 +23,8 @@ jobs:
             preset: vs26
           - platform: arm64-linux
             preset: vs26
+          - platform: x64-windows
+            preset: ninja-clang
         include:
           - platform: x64-linux
             os: ubuntu-26.04
