@@ -16,19 +16,22 @@ jobs:
   build-and-test:
     strategy:
       matrix:
-        platform: [x64-linux, arm64-linux]
+        platform: [x64-linux, arm64-linux, x64-windows]
         preset: [ninja-clang]
         include:
           - platform: x64-linux
             os: ubuntu-26.04
           - platform: arm64-linux
             os: ubuntu-26.04-arm
+          - platform: x64-windows
+            os: windows-latest
           - preset: ninja-clang
             build_args: -- -v
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
-      - name: init
+      - name: init linux
+        if: ${{ startsWith(matrix.os, 'ubuntu') }}
         run: |
             wget https://apt.llvm.org/llvm.sh
             chmod +x llvm.sh
@@ -38,6 +41,9 @@ jobs:
             sudo update-alternatives --remove-all clang++
             sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-23 10
             sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-23 10
+      - name: init windows
+        if: ${{ startsWith(matrix.os, 'windows')}}
+        run: choco upgrade llvm
       - name: configure
         run: cmake -S ${{ inputs.source }} --preset=${{ matrix.preset }} -B build ${{ inputs.configure_args }}
       - name: build debug
